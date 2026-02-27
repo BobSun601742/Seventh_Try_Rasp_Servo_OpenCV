@@ -1,0 +1,47 @@
+ESE 2050 Spring 2026 - Module 6 Results
+Name: Jay Cui, Bob Sun
+Date: February 27, 2026
+
+1. Camera Timing Analysis (camera_test.py)
+------------------------------------------
+Task 1: Setup and configure camera: 0.219 s 
+Task 2: Take image and save to drive (test.png): 0.301 s 
+Task 3: Take image and load into memory (array): 0.005 s 
+Task 4: Save image from memory with OpenCV: 0.059 s
+
+Comments: As predicted in the module, capturing directly to memory (Task 3) is significantly 
+faster than saving to the SD card (Task 2). This is critical for real-time tracking to avoid 
+system bottlenecks. Higher resolution images (1080p) significantly increased processing 
+time, taking 0.085s to load into memory compared to 0.005s for lower resolution.
+
+2. Servo Calibration (servo_test.py)
+------------------------------------
+Low Bound (0 degrees): 2.5% Duty Cycle
+Upper Bound (180 degrees): 12.5% Duty Cycle
+
+Linearized Ratio (PWM/Angle):
+Ratio = (12.5 - 2.5) / 180 = 0.055556 %/degree
+
+Note: These measurements differed from the SG90 datasheet (5-10%), confirming the need 
+for manual calibration to ensure accurate positioning.
+
+3. Object Tracking Observations (track_object.py)
+-------------------------------------------------
+Optimal Delta (Gain): 0.5
+Optimal Delay: 0.2 s
+
+Observations:
+- Our code uses a gain term (delta) to moderate the servo shift. 
+- Increasing the image capture rate (lower delay) required a smaller delta to prevent 
+  the servo from overshooting the object.
+- When delta was too high, the system oscillated past the item; when too low, the tracking was 
+  too sluggish to keep up with moving objects.
+
+4. Hallway Navigation (hallway.py)
+----------------------------------
+Method: Used Canny Edge Detection (85, 172) and HoughLinesP to detect wall boundaries.
+Logic: We focused on the bottom 40% of the image (vertical_keep_ratio = 0.4) to ignore 
+distractions and used a center_keep_ratio of 0.3 to focus on the sides of the path. 
+Result: Successfully computed the deviation (normalized_error) and centered the camera 
+based on the midpoint between the identified left and right hallway bounds. 
+We used a Kp of 0.8 and a MAX_ANGLE of 30 degrees to stabilize the movement.
